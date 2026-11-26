@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<title>Audiologist</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1 data-i18n="appName">Audiologist</h1>
+  <button id="langBtn" class="chip" aria-label="Language">EN</button>
+</header>
+
+<main>
+  <section id="view-library" class="view active">
+    <div class="row">
+      <button id="addBtn" class="primary" data-i18n="addFiles">הוסף קבצי שמע</button>
+      <input id="fileInput" type="file" accept="audio/*,.m4b" multiple hidden>
+    </div>
+    <div id="library" class="grid"></div>
+    <p id="emptyLib" class="muted" data-i18n="emptyLib"></p>
+  </section>
+
+  <section id="view-discover" class="view">
+    <form id="searchForm" class="row">
+      <input id="q" type="search" data-i18n-ph="searchPh" autocomplete="off">
+      <button class="primary" data-i18n="search">חפש</button>
+    </form>
+    <p class="muted small" data-i18n="discoverNote"></p>
+    <div id="results" class="list"></div>
+  </section>
+
+  <section id="view-player" class="view">
+    <div id="noBook" class="muted" data-i18n="noBook"></div>
+    <div id="playerBody" hidden>
+      <div class="cover big" id="pCover"></div>
+      <h2 id="pTitle"></h2>
+      <p id="pAuthor" class="muted"></p>
+      <p id="pChapter" class="chapter"></p>
+
+      <input id="seek" type="range" min="0" max="1000" value="0" dir="ltr" aria-label="seek">
+      <div class="times" dir="ltr"><span id="tCur">0:00</span><span id="tLeft">-0:00</span></div>
+
+      <div class="controls" dir="ltr">
+        <button id="prevCh" aria-label="prev">⏮</button>
+        <button id="back" aria-label="back">↺ 15</button>
+        <button id="play" class="playbtn" aria-label="play">▶</button>
+        <button id="fwd" aria-label="forward">30 ↻</button>
+        <button id="nextCh" aria-label="next">⏭</button>
+      </div>
+
+      <div class="row spread">
+        <button id="speedBtn" class="chip">1×</button>
+        <button id="sleepBtn" class="chip" data-i18n="sleep">שינה</button>
+        <button id="bmBtn" class="chip" data-i18n="bookmark">סימנייה</button>
+      </div>
+      <p id="sleepInfo" class="muted small"></p>
+
+      <h3 data-i18n="bookmarks">סימניות</h3>
+      <div id="bmList" class="list"></div>
+      <h3 data-i18n="chapters">פרקים</h3>
+      <div id="chList" class="list"></div>
+    </div>
+  </section>
+</main>
+
+<div id="sheet" class="sheet" hidden><div class="sheetBox" id="sheetBox"></div></div>
+<div id="toast" class="toast" hidden></div>
+
+<nav class="tabs">
+  <button data-view="library" class="on" data-i18n="tabLibrary">ספרייה</button>
+  <button data-view="discover" data-i18n="tabDiscover">גילוי</button>
+  <button data-view="player" data-i18n="tabPlayer">מנגן</button>
+</nav>
+
+<audio id="audio" preload="metadata"></audio>
+<script src="i18n.js"></script>
+<script src="db.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
