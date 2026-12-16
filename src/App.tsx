@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { HashRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { ToastProvider } from './components/ui'
@@ -16,8 +17,10 @@ import Rewards from './pages/Rewards'
 import Tips from './pages/Tips'
 import Today from './pages/Today'
 import Workspace from './pages/Workspace'
+import { startWidgetSync } from './lib/widget'
 
 export default function App() {
+  useEffect(() => startWidgetSync(), [])
   return (
     <ToastProvider>
       {/* Hash links (#/habits) work on any static host, including GitHub Pages. */}

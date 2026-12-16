@@ -105,6 +105,30 @@ public class AtomicNativePlugin extends Plugin {
         }
     }
 
+    /** setWidgetData({ json }): today's list for the home-screen widget. */
+    @PluginMethod
+    public void setWidgetData(PluginCall call) {
+        String json = call.getString("json");
+        if (json == null) {
+            call.reject("Missing data");
+            return;
+        }
+        try {
+            WidgetStore.save(getContext(), json);
+            call.resolve();
+        } catch (JSONException e) {
+            call.reject("Bad widget data");
+        }
+    }
+
+    /** takeWidgetTaps(): the habits ticked on the widget since the app last looked ({ taps: [{ id, date }] }). */
+    @PluginMethod
+    public void takeWidgetTaps(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("taps", WidgetStore.takeTaps(getContext()));
+        call.resolve(ret);
+    }
+
     /** Lets the web page know it is running inside the Android app. */
     @PluginMethod
     public void info(PluginCall call) {

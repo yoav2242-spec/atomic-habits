@@ -13,6 +13,10 @@ interface AtomicNativePlugin {
   setAlarm(o: { hour: number; minutes: number; message: string; days: number[] }): Promise<void>
   /** Opens the Calendar app's new-event screen, filled in. */
   addCalendarEvent(o: { title: string; startMillis: number; durationMinutes: number; rrule: string }): Promise<void>
+  /** Gives the home-screen widget today's list (JSON text). */
+  setWidgetData(o: { json: string }): Promise<void>
+  /** Takes (and clears) the habits ticked on the widget since the app last looked. */
+  takeWidgetTaps(): Promise<{ taps: { id: string; date: string }[] }>
 }
 
 export const AtomicNative = registerPlugin<AtomicNativePlugin>('AtomicNative')
