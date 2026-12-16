@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Raised clay: a soft shade along the bottom, light on the top edge. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape><solid android:color="@color/w_edge" /><corners android:radius="20dp" /></shape>
+    </item>
+    <item android:bottom="2dp">
+        <shape>
+            <gradient android:angle="270" android:endColor="@color/w_card" android:startColor="@color/w_card_top" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+</layer-list>

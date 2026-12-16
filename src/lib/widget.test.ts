@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest'
-import { buildItems } from './widget'
+import 'fake-indexeddb/auto'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { db } from './db'
+import { getCheckin } from './repo'
+import { applyChanges, buildItems } from './widget'
 import type { Checkin, Habit } from './types'
 
 const habit = (o: Partial<Habit>): Habit =>
@@ -37,5 +40,51 @@ describe('widget list', () => {
     const run = habit({ id: 'r', schedule: { kind: 'weekly', times: 3 } })
     const [item] = buildItems([run], [checkin('r', '2026-12-14', 1), checkin('r', '2026-12-15', 1)], today)
     expect(item).toMatchObject({ weekly: true, weekDone: 2, weekTimes: 3, done: false })
+  })
+})
+
+describe('changes from the widget', () => {
+  const date = '2026-12-16'
+  const water = habit({ id: 'w', unit: 'ml', step: 800, target_count: 2400 })
+  const read = habit({ id: 'r' })
+  beforeEach(async () => {
+    await Promise.all([db.habits.clear(), db.checkins.clear()])
+    await db.habits.bulkPut([water, read])
+  })
+
+  it('saves a tick', async () => {
+    await applyChanges([{ id: 'r', date, base: 0, count: 1 }])
+    expect(await getCheckin(read, date)).toMatchObject({ kind: 'full', count: 1 })
+  })
+  it('takes back a tick made in the app', async () => {
+    await db.checkins.put(checkin('r', date, 1))
+    await applyChanges([{ id: 'r', date, base: 1, count: 0 }])
+    expect(await getCheckin(read, date)).toBeUndefined()
+  })
+  it('keeps the note when a tick is taken back', async () => {
+    await db.checkins.put({ ...checkin('r', date, 1), note: 'ספר טוב' })
+    await applyChanges([{ id: 'r', date, base: 1, count: 0 }])
+    const c = await getCheckin(read, date)
+    expect(c).toMatchObject({ count: 0, note: 'ספר טוב' })
+    expect(buildItems([read], [c!], date)[0].done).toBe(false)
+  })
+  it('takes back a two-minute day', async () => {
+    await db.checkins.put({ ...checkin('r', date, 0), kind: 'two_min' })
+    await applyChanges([{ id: 'r', date, base: 0, count: 0 }])
+    expect(await getCheckin(read, date)).toBeUndefined()
+  })
+  it('water goes back one bottle, not to zero', async () => {
+    await db.checkins.put(checkin('w', date, 2400))
+    await applyChanges([{ id: 'w', date, base: 2400, count: 1600 }])
+    expect(await getCheckin(water, date)).toMatchObject({ count: 1600 })
+  })
+  it('keeps water logged in the app after the widget last looked', async () => {
+    await db.checkins.put(checkin('w', date, 1600))
+    await applyChanges([{ id: 'w', date, base: 800, count: 1600 }])
+    expect(await getCheckin(water, date)).toMatchObject({ count: 2400 })
+  })
+  it('ignores habits that are gone', async () => {
+    await applyChanges([{ id: 'nope', date, base: 0, count: 1 }])
+    expect(await db.checkins.count()).toBe(0)
   })
 })

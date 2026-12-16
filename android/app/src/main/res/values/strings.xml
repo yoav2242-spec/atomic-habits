@@ -4,5 +4,9 @@
     <string name="title_activity_main">Atomic</string>
     <string name="package_name">com.yoav.atomic</string>
     <string name="custom_url_scheme">com.yoav.atomic</string>
-    <string name="widget_description">Today\'s habits. Tap one to tick it off.</string>
+    <string name="widget_description">Today\'s habits. Tap to tick, tap again to undo.</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_all_done">סיימת הכל להיום</string>
+    <string name="widget_row_done">\u0020(done, tap to undo)</string>
+    <string name="widget_row_todo">\u0020(tap to tick)</string>
 </resources>

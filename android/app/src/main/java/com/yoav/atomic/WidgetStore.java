@@ -19,7 +19,9 @@ import java.util.Locale;
 final class WidgetStore {
     private static final String PREFS = "atomic_widget";
     private static final String SNAPSHOT = "snapshot";
+    /** Ticks left by app version 1.2, which only noted "one more". */
     private static final String TAPS = "taps";
+    private static final String CHANGES = "changes";
 
     private WidgetStore() {}
 
@@ -78,6 +80,8 @@ final class WidgetStore {
                 // A new week (Monday) starts the weekly count again.
                 if (it.optBoolean("weekly") && wd == 1) it.put("weekDone", 0);
                 it.put("count", 0);
+                it.put("today", false);
+                it.remove("undo");
                 it.put("done", it.optBoolean("weekly") && it.optInt("weekDone") >= it.optInt("weekTimes", 1));
                 out.put(it);
             }
@@ -88,59 +92,50 @@ final class WidgetStore {
         return snap;
     }
 
-    /** Called by the website: today's list. Taps not yet taken are laid on top so none is lost. */
+    /** Called by the website: today's list. Changes not yet taken are laid on top so none is lost. */
     static synchronized void save(Context c, String json) throws JSONException {
         JSONObject snap = new JSONObject(json);
-        JSONArray pending = new JSONArray(prefs(c).getString(TAPS, "[]"));
-        for (int i = 0; i < pending.length(); i++) {
-            JSONObject t = pending.getJSONObject(i);
-            if (snap.optString("date").equals(t.optString("date"))) applyTap(snap, t.optString("id"));
-        }
+        WidgetLogic.overlay(snap, pending(c, CHANGES));
         prefs(c).edit().putString(SNAPSHOT, snap.toString()).apply();
         refreshAll(c);
     }
 
-    /** Tick one habit on the widget. Returns false when it was already done (nothing changes). */
-    static synchronized boolean tap(Context c, String id) {
+    /** A tap on the widget: tick, one step more, or take the tick back. */
+    static synchronized WidgetLogic.Result tap(Context c, String id) {
         try {
             JSONObject snap = load(c);
-            if (!applyTap(snap, id)) return false;
-            JSONArray pending = new JSONArray(prefs(c).getString(TAPS, "[]"));
-            pending.put(new JSONObject().put("id", id).put("date", snap.optString("date")));
-            prefs(c).edit().putString(SNAPSHOT, snap.toString()).putString(TAPS, pending.toString()).apply();
-            return true;
-        } catch (JSONException e) {
-            return false;
-        }
-    }
-
-    private static boolean applyTap(JSONObject snap, String id) throws JSONException {
-        JSONArray items = snap.optJSONArray("items");
-        if (items == null) return false;
-        for (int i = 0; i < items.length(); i++) {
-            JSONObject it = items.getJSONObject(i);
-            if (!id.equals(it.optString("id"))) continue;
-            if (it.optBoolean("done")) return false;
-            double count = it.optDouble("count", 0) + Math.max(1, it.optDouble("step", 1));
-            it.put("count", count);
-            if (count >= Math.max(1, it.optDouble("target", 1))) {
-                it.put("done", true);
-                if (it.optBoolean("weekly")) it.put("weekDone", it.optInt("weekDone") + 1);
+            JSONArray changes = pending(c, CHANGES);
+            WidgetLogic.Result r = WidgetLogic.tap(snap, changes, id);
+            if (r != WidgetLogic.Result.NONE) {
+                prefs(c).edit().putString(SNAPSHOT, snap.toString()).putString(CHANGES, changes.toString()).apply();
             }
-            return true;
+            return r;
+        } catch (JSONException e) {
+            return WidgetLogic.Result.NONE;
         }
-        return false;
     }
 
-    /** The website takes the taps (and they are cleared). */
-    static synchronized JSONArray takeTaps(Context c) {
+    private static JSONArray pending(Context c, String key) {
         try {
-            JSONArray pending = new JSONArray(prefs(c).getString(TAPS, "[]"));
-            prefs(c).edit().putString(TAPS, "[]").apply();
-            return pending;
+            return new JSONArray(prefs(c).getString(key, "[]"));
         } catch (JSONException e) {
             return new JSONArray();
         }
+    }
+
+    private static JSONArray take(Context c, String key) {
+        JSONArray out = pending(c, key);
+        prefs(c).edit().putString(key, "[]").apply();
+        return out;
+    }
+
+    /** The website takes the changes (and they are cleared). */
+    static synchronized JSONArray takeChanges(Context c) {
+        return take(c, CHANGES);
+    }
+
+    static synchronized JSONArray takeTaps(Context c) {
+        return take(c, TAPS);
     }
 
     static void refreshAll(Context c) {

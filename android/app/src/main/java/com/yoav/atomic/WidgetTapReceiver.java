@@ -10,7 +10,7 @@ import android.os.Build;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 
-/** A tap on a habit in the widget: tick it, play a soft chime, and redraw. */
+/** A tap on a habit in the widget: tick it (with a soft chime) or take the tick back, and redraw. */
 public class WidgetTapReceiver extends BroadcastReceiver {
     static final String ACTION_TAP = "com.yoav.atomic.WIDGET_TAP";
     static final String EXTRA_ID = "habit_id";
@@ -18,9 +18,12 @@ public class WidgetTapReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         String id = intent.getStringExtra(EXTRA_ID);
-        if (id == null || !WidgetStore.tap(context, id)) return;
+        if (id == null) return;
+        WidgetLogic.Result result = WidgetStore.tap(context, id);
+        if (result == WidgetLogic.Result.NONE) return;
         WidgetStore.refreshAll(context);
         buzz(context);
+        if (result == WidgetLogic.Result.UNTICK) return; // taking a tick back is quiet
         final PendingResult pr = goAsync();
         new Thread(() -> {
             try {

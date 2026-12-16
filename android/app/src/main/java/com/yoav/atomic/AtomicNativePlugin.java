@@ -121,7 +121,15 @@ public class AtomicNativePlugin extends Plugin {
         }
     }
 
-    /** takeWidgetTaps(): the habits ticked on the widget since the app last looked ({ taps: [{ id, date }] }). */
+    /** takeWidgetChanges(): where habits tapped on the widget ended up ({ changes: [{ id, date, base, count }] }). */
+    @PluginMethod
+    public void takeWidgetChanges(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("changes", WidgetStore.takeChanges(getContext()));
+        call.resolve(ret);
+    }
+
+    /** takeWidgetTaps(): ticks left over from app version 1.2 ({ taps: [{ id, date }] }). */
     @PluginMethod
     public void takeWidgetTaps(PluginCall call) {
         JSObject ret = new JSObject();

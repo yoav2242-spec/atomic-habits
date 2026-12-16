@@ -2,7 +2,13 @@
 <resources>
     <color name="app_bg">#151816</color>
     <color name="splash_bg">#1C1917</color>
-    <color name="w_bg">#1F2320</color>
-    <color name="w_ink">#EEF2EE</color>
-    <color name="w_muted">#A3AEA6</color>
+    <color name="w_bg">#151816</color>
+    <color name="w_card">#232825</color>
+    <color name="w_card_top">#2A302C</color>
+    <color name="w_edge">#0C0E0D</color>
+    <color name="w_tray">#1A1E1B</color>
+    <color name="w_track">#2A302C</color>
+    <color name="w_ink">#EDF1ED</color>
+    <color name="w_muted">#9CA69F</color>
+    <color name="w_flame">#F0A070</color>
 </resources>

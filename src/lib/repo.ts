@@ -152,6 +152,13 @@ export async function increment(h: Habit, date: string, delta: number) {
   return patchCheckin(h, date, { kind: 'full', count })
 }
 
+/** Put a day at an exact count; 0 clears it. A written note always stays. */
+export async function setCount(h: Habit, date: string, count: number) {
+  if (count > 0) return patchCheckin(h, date, { kind: 'full', count })
+  const live = await liveCheckin(h, date)
+  return patchCheckin(h, date, live?.note ? { kind: 'full', count: 0 } : null)
+}
+
 export async function setNote(h: Habit, date: string, note: string) {
   const live = await liveCheckin(h, date)
   if (!live) {

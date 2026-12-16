@@ -8,6 +8,14 @@ import { Share } from '@capacitor/share'
 /** True inside the Atomic Android app. */
 export const isNativeApp = () => Capacitor.isNativePlatform()
 
+/** One habit on one day, after taps on the widget: its count went from `base` to `count` (ticks and unticks together). */
+export interface WidgetChange {
+  id: string
+  date: string
+  base: number
+  count: number
+}
+
 interface AtomicNativePlugin {
   /** Opens the Clock app with an alarm filled in. days: 1 = Sunday ... 7 = Saturday; empty rings once. */
   setAlarm(o: { hour: number; minutes: number; message: string; days: number[] }): Promise<void>
@@ -15,7 +23,9 @@ interface AtomicNativePlugin {
   addCalendarEvent(o: { title: string; startMillis: number; durationMinutes: number; rrule: string }): Promise<void>
   /** Gives the home-screen widget today's list (JSON text). */
   setWidgetData(o: { json: string }): Promise<void>
-  /** Takes (and clears) the habits ticked on the widget since the app last looked. */
+  /** Takes (and clears) where habits tapped on the widget ended up. Missing before app version 1.3. */
+  takeWidgetChanges(): Promise<{ changes: WidgetChange[] }>
+  /** Takes (and clears) ticks left by app version 1.2. */
   takeWidgetTaps(): Promise<{ taps: { id: string; date: string }[] }>
 }
 

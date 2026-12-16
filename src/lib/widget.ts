@@ -1,22 +1,25 @@
 import { liveQuery } from 'dexie'
 import { db } from './db'
 import { todayKey, weekday } from './dates'
-import { AtomicNative, isNativeApp } from './native'
+import { AtomicNative, isNativeApp, type WidgetChange } from './native'
 import { isAmount, stepOf } from './amounts'
-import { getCheckin, increment, toggleDone } from './repo'
+import { getCheckin, increment, setCount, toggleDone } from './repo'
 import { habitStats, isDone, isScheduled } from './streaks'
 import type { Checkin, Habit } from './types'
 import { inSandbox } from './workspace'
 
 // The home-screen widget (Android app only). The widget lives outside the website, so the two pass notes:
 //  - the website leaves today's list for the widget (a "snapshot"),
-//  - a tap on the widget is saved as a note ("tap") which the website applies the next time it is open.
+//  - taps on the widget (tick, or tap again to undo) are saved as a "change": where the habit ended up.
+//    The website applies it the next time it is open.
 
 export interface WidgetItem {
   id: string
   name: string
   color: string
   done: boolean
+  /** Done today itself (a weekly habit can be `done` thanks to other days). */
+  today: boolean
   /** Amount so far (ml, pages…) or times so far. */
   count: number
   target: number
@@ -61,6 +64,7 @@ export function buildItems(habits: Habit[], checkins: Checkin[], today: string):
         name: h.name,
         color: h.color,
         done,
+        today: isDone(h, c),
         count: c && c.kind !== 'slip' ? c.count : 0,
         target: Math.max(1, h.target_count),
         step: isAmount(h) ? stepOf(h) : 1,
@@ -74,19 +78,33 @@ export function buildItems(habits: Habit[], checkins: Checkin[], today: string):
     })
 }
 
-async function applyTaps(): Promise<boolean> {
+/** Save what was ticked or unticked on the widget. */
+export async function applyChanges(changes: WidgetChange[]) {
+  for (const t of changes) {
+    const h = await db.habits.get(t.id)
+    if (!h || h.deleted || h.type !== 'build') continue
+    let count = t.count
+    if (isAmount(h) || h.target_count > 1) {
+      // Add or take away what the widget did, so an amount logged in the app meanwhile isn't lost.
+      const live = await getCheckin(h, t.date)
+      const now = live && live.kind !== 'slip' ? live.count : 0
+      count = Math.max(0, now + t.count - t.base)
+    }
+    await setCount(h, t.date, count)
+  }
+}
+
+/** Ticks left by app version 1.2, where the widget could only add. */
+async function applyTaps() {
   const { taps } = await AtomicNative.takeWidgetTaps()
-  let changed = false
   for (const t of taps) {
     const h = await db.habits.get(t.id)
     if (!h || h.deleted || h.type !== 'build') continue
     const existing = await getCheckin(h, t.date)
-    if (isDone(h, existing)) continue // never undo from the widget
+    if (isDone(h, existing)) continue // version 1.2 could only tick
     if (isAmount(h) || h.target_count > 1) await increment(h, t.date, isAmount(h) ? stepOf(h) : 1)
     else await toggleDone(h, t.date, 'full')
-    changed = true
   }
-  return changed
 }
 
 let running: Promise<void> = Promise.resolve()
@@ -97,6 +115,9 @@ export function syncWidget(): Promise<void> {
   running = running
     .then(async () => {
       await applyTaps()
+      // An older Android app doesn't have this yet.
+      const { changes } = await AtomicNative.takeWidgetChanges().catch(() => ({ changes: [] }))
+      await applyChanges(changes)
       const today = todayKey()
       const [habits, checkins] = await Promise.all([db.habits.toArray(), db.checkins.toArray()])
       const snapshot: WidgetSnapshot = { date: today, items: buildItems(habits, checkins, today) }
@@ -120,7 +141,8 @@ export function startWidgetSync() {
     const [habits, checkins] = await Promise.all([db.habits.toArray(), db.checkins.toArray()])
     return today + JSON.stringify(buildItems(habits, checkins, today))
   }).subscribe({ next: soon, error: () => {} })
-  const onVisible = () => document.visibilityState === 'visible' && syncWidget()
+  // Also when leaving, so the widget is up to date before you see it.
+  const onVisible = () => { syncWidget() }
   document.addEventListener('visibilitychange', onVisible)
   syncWidget()
   return () => {

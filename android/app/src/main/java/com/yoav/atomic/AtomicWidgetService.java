@@ -19,7 +19,11 @@ import java.util.Locale;
 public class AtomicWidgetService extends RemoteViewsService {
     @Override
     public RemoteViewsFactory onGetViewFactory(Intent intent) {
-        return new Factory(getApplicationContext());
+        return factory(getApplicationContext());
+    }
+
+    static RemoteViewsFactory factory(Context c) {
+        return new Factory(c);
     }
 
     private static final class Factory implements RemoteViewsFactory {
@@ -68,29 +72,32 @@ public class AtomicWidgetService extends RemoteViewsService {
             SpannableString name = new SpannableString(it.optString("name"));
             if (done) name.setSpan(new StrikethroughSpan(), 0, name.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             v.setCharSequence(R.id.w_name, "setText", name);
-            int ink = ctx.getResources().getColor(done ? R.color.w_muted : R.color.w_ink);
-            v.setTextColor(R.id.w_name, ink);
-            v.setTextColor(R.id.w_meta, ctx.getResources().getColor(R.color.w_muted));
+            AtomicWidgetProvider.color(ctx, v, R.id.w_name, done ? R.color.w_muted : R.color.w_ink);
 
-            // Small facts on the right: "1600/2400 ml", "2/3", or the week's count and streak.
-            String meta = "";
+            // The small line under the name: "1600 / 2400 ml", "2 / 3", or the week's count and streak.
+            boolean weekly = it.optBoolean("weekly");
+            String unit = it.optString("unit");
             double target = Math.max(1, it.optDouble("target", 1));
-            if (it.optBoolean("weekly")) {
-                meta = it.optInt("weekDone") + "/" + it.optInt("weekTimes");
-                if (it.optInt("streak") > 0) meta += "  🔥" + it.optInt("streak");
-            } else if (!it.optString("unit").isEmpty()) {
-                meta = num(it.optDouble("count", 0)) + "/" + num(target) + " " + it.optString("unit");
-            } else if (target > 1) {
-                meta = num(it.optDouble("count", 0)) + "/" + num(target);
-            }
+            String meta = "";
+            if (weekly) meta = it.optInt("weekDone") + " / " + it.optInt("weekTimes");
+            else if (!unit.isEmpty() || target > 1) meta = (num(it.optDouble("count", 0)) + " / " + num(target) + " " + unit).trim();
+            int streak = weekly ? it.optInt("streak") : 0;
             v.setTextViewText(R.id.w_meta, meta);
-            v.setViewVisibility(R.id.w_meta, meta.isEmpty() ? View.GONE : View.VISIBLE);
+            v.setTextViewText(R.id.w_streak, String.valueOf(streak));
+            v.setViewVisibility(R.id.w_meta_row, meta.isEmpty() ? View.GONE : View.VISIBLE);
+            v.setViewVisibility(R.id.w_flame, streak > 0 ? View.VISIBLE : View.GONE);
+            v.setViewVisibility(R.id.w_streak, streak > 0 ? View.VISIBLE : View.GONE);
 
+            // To do: raised clay with an open ring. Done: pressed flat, the circle filled and ticked.
+            v.setInt(R.id.w_card, "setBackgroundResource", done ? R.drawable.widget_row_done : R.drawable.widget_row);
             v.setViewVisibility(R.id.w_ring, done ? View.GONE : View.VISIBLE);
-            v.setViewVisibility(R.id.w_fill, done ? View.VISIBLE : View.GONE);
+            v.setViewVisibility(R.id.w_shine, done ? View.VISIBLE : View.GONE);
             v.setViewVisibility(R.id.w_check, done ? View.VISIBLE : View.GONE);
             v.setInt(R.id.w_ring, "setColorFilter", color);
             v.setInt(R.id.w_fill, "setColorFilter", color);
+            v.setInt(R.id.w_fill, "setImageAlpha", done ? 255 : 46);
+            v.setContentDescription(R.id.w_row, it.optString("name") + (meta.isEmpty() ? "" : ", " + meta)
+                + ctx.getString(done ? R.string.widget_row_done : R.string.widget_row_todo));
 
             Intent fill = new Intent().putExtra(WidgetTapReceiver.EXTRA_ID, it.optString("id"));
             v.setOnClickFillInIntent(R.id.w_row, fill);
