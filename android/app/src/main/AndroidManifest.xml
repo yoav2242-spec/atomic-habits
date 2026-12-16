@@ -24,6 +24,29 @@
 
         </activity>
 
+        <!-- Home screen widget: today's habits, tick them off right there. -->
+        <receiver
+            android:name=".HabitWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/habit_widget_info" />
+        </receiver>
+        <!-- Ticks and the after-midnight refresh: private to this app. -->
+        <receiver
+            android:name=".WidgetActionReceiver"
+            android:exported="false" />
+        <service
+            android:name=".HabitWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

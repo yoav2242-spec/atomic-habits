@@ -1,4 +1,4 @@
-import { Capacitor, registerPlugin } from '@capacitor/core'
+import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core'
 import { Directory, Filesystem } from '@capacitor/filesystem'
 import { Share } from '@capacitor/share'
 
@@ -13,6 +13,12 @@ interface AtomicNativePlugin {
   setAlarm(o: { hour: number; minutes: number; message: string; days: number[] }): Promise<void>
   /** Opens the Calendar app's new-event screen, filled in. */
   addCalendarEvent(o: { title: string; startMillis: number; durationMinutes: number; rrule: string }): Promise<void>
+  /** Gives the home screen widget today's habits (JSON), and clears the widget ticks listed in ack (JSON). */
+  updateWidget(o: { data: string; ack: string }): Promise<void>
+  /** Ticks made on the widget that the app hasn't saved yet. */
+  takeWidgetTaps(): Promise<{ taps: { key: string; habit_id: string; date: string; count: number }[] }>
+  /** 'widgetTap': a habit was ticked on the widget while the app is open in the background. */
+  addListener(event: 'widgetTap', fn: () => void): Promise<PluginListenerHandle>
 }
 
 export const AtomicNative = registerPlugin<AtomicNativePlugin>('AtomicNative')

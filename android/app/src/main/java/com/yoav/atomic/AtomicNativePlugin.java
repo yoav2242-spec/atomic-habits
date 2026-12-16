@@ -23,6 +23,59 @@ import java.util.ArrayList;
 @CapacitorPlugin(name = "AtomicNative")
 public class AtomicNativePlugin extends Plugin {
 
+    /** The running app's plugin, so a tick on the widget can reach the open page. */
+    private static volatile AtomicNativePlugin instance;
+
+    @Override
+    public void load() {
+        instance = this;
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        if (instance == this) instance = null;
+        super.handleOnDestroy();
+    }
+
+    /** Back in the app: let the page pick up ticks made on the widget meanwhile. */
+    @Override
+    protected void handleOnResume() {
+        super.handleOnResume();
+        notifyListeners("widgetTap", new JSObject());
+    }
+
+    static void widgetTapped() {
+        AtomicNativePlugin p = instance;
+        if (p != null) p.notifyListeners("widgetTap", new JSObject());
+    }
+
+    /** updateWidget({ data, ack }): today's habits for the home screen widget (JSON), and widget ticks now saved (JSON). */
+    @PluginMethod
+    public void updateWidget(PluginCall call) {
+        String data = call.getString("data");
+        if (data == null) {
+            call.reject("Missing data");
+            return;
+        }
+        WidgetStore.save(getContext(), data, call.getString("ack", "[]"));
+        HabitWidgetProvider.refreshAll(getContext());
+        call.resolve();
+    }
+
+    /** takeWidgetTaps(): ticks made on the widget that the page hasn't saved yet. */
+    @PluginMethod
+    public void takeWidgetTaps(PluginCall call) {
+        JSArray taps;
+        try {
+            taps = new JSArray(WidgetStore.pendingTaps(getContext()).toString());
+        } catch (JSONException e) {
+            taps = new JSArray();
+        }
+        JSObject ret = new JSObject();
+        ret.put("taps", taps);
+        call.resolve(ret);
+    }
+
     /** setAlarm({ hour, minutes, message, days }): days are 1 = Sunday ... 7 = Saturday; empty or missing = rings once. */
     @PluginMethod
     public void setAlarm(PluginCall call) {

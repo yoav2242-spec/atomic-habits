@@ -4,4 +4,9 @@
     <string name="title_activity_main">Atomic</string>
     <string name="package_name">com.yoav.atomic</string>
     <string name="custom_url_scheme">com.yoav.atomic</string>
+    <string name="widget_label">Atomic – היום</string>
+    <string name="widget_description">ההרגלים שנשארו לך להיום. סמנו V ישר מהמסך הראשי.</string>
+    <string name="widget_title">היום</string>
+    <string name="widget_all_done">סיימת הכל להיום 🎉</string>
+    <string name="widget_open_app">פתחו את Atomic פעם אחת כדי לראות כאן את ההרגלים</string>
 </resources>
