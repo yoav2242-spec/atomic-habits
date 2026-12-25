@@ -93,6 +93,9 @@ public class AtomicWidgetService extends RemoteViewsService {
             v.setViewVisibility(R.id.w_ring, done ? View.GONE : View.VISIBLE);
             v.setViewVisibility(R.id.w_shine, done ? View.VISIBLE : View.GONE);
             v.setViewVisibility(R.id.w_check, done ? View.VISIBLE : View.GONE);
+            // Each habit's own pastel washes over the card, a little stronger once it is done.
+            v.setInt(R.id.w_tint, "setColorFilter", color);
+            v.setInt(R.id.w_tint, "setImageAlpha", done ? 70 : 38);
             v.setInt(R.id.w_ring, "setColorFilter", color);
             v.setInt(R.id.w_fill, "setColorFilter", color);
             v.setInt(R.id.w_fill, "setImageAlpha", done ? 255 : 46);

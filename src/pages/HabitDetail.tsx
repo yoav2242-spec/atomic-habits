@@ -5,6 +5,7 @@ import { DailyReminder } from '../components/DailyReminder'
 import { DayEditor } from '../components/DayEditor'
 import { streakLabel } from '../components/HabitCard'
 import { Heatmap } from '../components/Heatmap'
+import { HabitContent } from '../components/HabitContent'
 import { LevelUpModal } from '../components/LevelUpModal'
 import { BackButton, Button, buttonClass, Card, InfoTip, useConfirm } from '../components/ui'
 import { isAmount } from '../lib/amounts'
@@ -141,6 +142,8 @@ export default function HabitDetail() {
           })}
         </div>
       </Card>
+
+      <HabitContent habit={h} today={today} />
 
       {plan.length > 0 && (
         <Card className="mb-4 space-y-1.5 text-[16px] font-semibold leading-snug">

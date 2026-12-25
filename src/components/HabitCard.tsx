@@ -188,7 +188,7 @@ export function HabitCard(p: Props) {
       transition={spring}
       id={`habit-${h.id}`}
       className="clay relative scroll-mt-6 rounded-[24px] py-3 pl-3.5 pr-2.5"
-      style={{ marginLeft: p.depth ? Math.min(p.depth, 3) * 12 : 0, background: done ? tint(18) : undefined, transition: 'background 0.5s' }}
+      style={{ marginLeft: p.depth ? Math.min(p.depth, 3) * 12 : 0, background: done ? tint(18) : tint(7), transition: 'background 0.5s' }}
     >
       <div className="flex items-center gap-3">
         {emojiBubble}

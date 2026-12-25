@@ -3,6 +3,7 @@ import { HashRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { ToastProvider } from './components/ui'
 import Garden from './pages/Garden'
+import Session from './pages/Session'
 import HabitDetail from './pages/HabitDetail'
 import HabitForm from './pages/HabitForm'
 import Habits from './pages/Habits'
@@ -34,6 +35,7 @@ export default function App() {
             <Route path="habits/new" element={<HabitForm />} />
             <Route path="habits/:id" element={<HabitDetail />} />
             <Route path="habits/:id/edit" element={<HabitForm />} />
+            <Route path="habits/:id/session" element={<Session />} />
             <Route path="stats" element={<Stats />} />
             <Route path="garden" element={<Garden />} />
             <Route path="identity" element={<Identity />} />

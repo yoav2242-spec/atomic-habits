@@ -57,6 +57,70 @@ export interface Habit extends Synced {
   archived: boolean
   sort_order: number
   created_at: string
+  /** A guided session (steps with a timer) for this habit, such as a workout. */
+  routine?: Routine
+  /** Things that change by week (articles, a puzzle, questions), shown on the habit's page. */
+  weeks?: WeekContent[]
+  /** Things that change by day and then repeat (a brain exercise), shown on the habit's page. */
+  daily?: ContentItem[]
+  /** The day the daily list starts from. */
+  daily_from?: string
+}
+
+/** One thing to read, think about or open: a link, a short text, or a question with a hidden answer. */
+export interface ContentItem {
+  title?: string
+  /** Lines of text (a question, a puzzle…). */
+  lines?: string[]
+  url?: string
+  source?: string
+  /** Hidden until you tap "Show the answer". */
+  answer?: string[]
+}
+
+export interface WeekContent {
+  /** The Sunday the week starts on. */
+  starts: string
+  items: ContentItem[]
+}
+
+/** One exercise in a guided session. Videos and pictures are kept on the phone as data: links. */
+export interface RoutineExercise {
+  name: string
+  /** Shown as text: "8–12 per leg". */
+  dose?: string
+  /** A timed hold: the timer counts down with beeps. */
+  seconds?: number
+  cue?: string
+  mistake?: string
+  feel?: string
+  easier?: string
+  harder?: string
+  video?: string
+  still?: string
+  highlight?: string
+}
+
+export interface RoutineStep {
+  /** An exercise from the library; a list takes turns, one per day, counting from `from`. */
+  k: string | string[]
+  from?: string
+  tag?: string
+  dose?: string
+  seconds?: number
+}
+
+export interface RoutineVariant {
+  id: string
+  title: string
+  /** The plan can grow: the stage with the latest start date that has passed is the one used. */
+  stages: { start: string; minutes: number; steps: RoutineStep[] }[]
+}
+
+export interface Routine {
+  lang?: 'en' | 'he'
+  library: Record<string, RoutineExercise>
+  variants: RoutineVariant[]
 }
 
 export interface LevelChange {
