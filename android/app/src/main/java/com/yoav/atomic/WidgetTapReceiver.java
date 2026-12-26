@@ -14,9 +14,16 @@ import android.os.Vibrator;
 public class WidgetTapReceiver extends BroadcastReceiver {
     static final String ACTION_TAP = "com.yoav.atomic.WIDGET_TAP";
     static final String EXTRA_ID = "habit_id";
+    /** The book icon on a row: show that habit's articles instead of ticking it. */
+    static final String EXTRA_READ = "read_habit_id";
 
     @Override
     public void onReceive(Context context, Intent intent) {
+        String readId = intent.getStringExtra(EXTRA_READ);
+        if (readId != null) {
+            openArticles(context, readId);
+            return;
+        }
         String id = intent.getStringExtra(EXTRA_ID);
         if (id == null) return;
         WidgetLogic.Result result = WidgetStore.tap(context, id);
@@ -32,6 +39,29 @@ public class WidgetTapReceiver extends BroadcastReceiver {
                 pr.finish();
             }
         }).start();
+    }
+
+    private static void openArticles(Context context, String habitId) {
+        try {
+            org.json.JSONArray items = WidgetStore.load(context).optJSONArray("items");
+            for (int i = 0; items != null && i < items.length(); i++) {
+                org.json.JSONObject it = items.optJSONObject(i);
+                if (it == null || !habitId.equals(it.optString("id"))) continue;
+                org.json.JSONArray arts = it.optJSONArray("articles");
+                if (arts == null || arts.length() == 0) return;
+                java.util.ArrayList<String> urls = new java.util.ArrayList<>(), names = new java.util.ArrayList<>();
+                for (int k = 0; k < arts.length(); k++) {
+                    org.json.JSONObject a = arts.optJSONObject(k);
+                    if (a != null && Articles.readable(a.optString("url"))) { urls.add(a.optString("url")); names.add(a.optString("name")); }
+                }
+                if (urls.isEmpty()) return;
+                Intent list = new Intent(context, ArticleListActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .putExtra("urls", urls.toArray(new String[0])).putExtra("names", names.toArray(new String[0]));
+                if (urls.size() == 1) list = Articles.open(context, urls.get(0), names.get(0)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.startActivity(list);
+                return;
+            }
+        } catch (RuntimeException ignored) { }
     }
 
     private static void buzz(Context c) {

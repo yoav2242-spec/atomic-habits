@@ -144,4 +144,49 @@ public class AtomicNativePlugin extends Plugin {
         ret.put("app", true);
         call.resolve(ret);
     }
+
+    private static String[] strings(JSArray a) {
+        if (a == null) return new String[0];
+        String[] out = new String[a.length()];
+        try {
+            for (int i = 0; i < out.length; i++) out[i] = a.getString(i);
+        } catch (JSONException e) {
+            return new String[0];
+        }
+        return out;
+    }
+
+    private void startReader(Intent intent) {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        getContext().startActivity(intent);
+    }
+
+    /** openArticle({ url, name }): opens the offline reader (it saves a copy the first time, over the network). */
+    @PluginMethod
+    public void openArticle(PluginCall call) {
+        String url = call.getString("url");
+        if (!Articles.readable(url)) {
+            call.reject("Not a readable web page");
+            return;
+        }
+        startReader(Articles.open(getContext(), url, call.getString("name", url)));
+        call.resolve();
+    }
+
+    /** saveArticles({ urls, names }): saves every article that is not on the phone yet, one after another. */
+    @PluginMethod
+    public void saveArticles(PluginCall call) {
+        startReader(Articles.saveAll(getContext(), strings(call.getArray("urls")), strings(call.getArray("names"))));
+        call.resolve();
+    }
+
+    /** articleStatus({ urls }): which of these have a trustworthy copy on the phone. */
+    @PluginMethod
+    public void articleStatus(PluginCall call) {
+        JSArray saved = new JSArray();
+        for (String u : strings(call.getArray("urls"))) if (Articles.saved(getContext(), u)) saved.put(u);
+        JSObject out = new JSObject();
+        out.put("saved", saved);
+        call.resolve(out);
+    }
 }

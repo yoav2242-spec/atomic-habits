@@ -110,6 +110,14 @@
                         android:textSize="14sp" />
                 </LinearLayout>
             </LinearLayout>
+            <ImageView
+                android:id="@+id/w_read"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="@string/widget_read"
+                android:padding="8dp"
+                android:src="@drawable/widget_read"
+                android:visibility="gone" />
         </LinearLayout>
     </FrameLayout>
 </FrameLayout>

@@ -9,4 +9,5 @@
     <string name="widget_all_done">סיימת הכל להיום</string>
     <string name="widget_row_done">\u0020(done, tap to undo)</string>
     <string name="widget_row_todo">\u0020(tap to tick)</string>
+    <string name="widget_read">This week\'s articles</string>
 </resources>

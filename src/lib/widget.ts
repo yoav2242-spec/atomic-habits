@@ -5,6 +5,7 @@ import { AtomicNative, isNativeApp, type WidgetChange } from './native'
 import { isAmount, stepOf } from './amounts'
 import { getCheckin, increment, setCount, toggleDone } from './repo'
 import { habitStats, isDone, isScheduled } from './streaks'
+import { safeUrl, weekContent } from './routine'
 import type { Checkin, Habit } from './types'
 import { inSandbox } from './workspace'
 
@@ -33,11 +34,23 @@ export interface WidgetItem {
   streak: number
   /** Weekdays it is on (0 = Sunday); empty = every day. Lets the widget start a new day by itself. */
   days: number[]
+  /** This week's links, for the small book icon (opens the offline reader). */
+  articles?: { name: string; url: string }[]
 }
 
 export interface WidgetSnapshot {
   date: string
   items: WidgetItem[]
+}
+
+/** The links in this week's content (up to 6), in the order the habit page shows them. */
+export function articlesOf(h: Habit, today: string): { name: string; url: string }[] {
+  const out: { name: string; url: string }[] = []
+  for (const it of weekContent(h, today)?.items ?? []) {
+    const url = safeUrl(it.url)
+    if (url && !/polarsteps\.com/i.test(url) && out.length < 6) out.push({ name: it.title || url, url })
+  }
+  return out
 }
 
 export function buildItems(habits: Habit[], checkins: Checkin[], today: string): WidgetItem[] {
@@ -74,6 +87,7 @@ export function buildItems(habits: Habit[], checkins: Checkin[], today: string):
         weekTimes: times,
         streak: stats.current,
         days: h.schedule.kind === 'weekdays' ? h.schedule.days : [],
+        articles: articlesOf(h, today),
       }
     })
 }

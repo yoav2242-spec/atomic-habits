@@ -104,6 +104,12 @@ public class AtomicWidgetService extends RemoteViewsService {
 
             Intent fill = new Intent().putExtra(WidgetTapReceiver.EXTRA_ID, it.optString("id"));
             v.setOnClickFillInIntent(R.id.w_row, fill);
+
+            // A small book when this habit has reading this week: opens the offline reader's list.
+            JSONArray arts = it.optJSONArray("articles");
+            boolean reads = arts != null && arts.length() > 0;
+            v.setViewVisibility(R.id.w_read, reads ? View.VISIBLE : View.GONE);
+            if (reads) v.setOnClickFillInIntent(R.id.w_read, new Intent().putExtra(WidgetTapReceiver.EXTRA_READ, it.optString("id")));
             return v;
         }
     }

@@ -27,6 +27,12 @@ interface AtomicNativePlugin {
   takeWidgetChanges(): Promise<{ changes: WidgetChange[] }>
   /** Takes (and clears) ticks left by app version 1.2. */
   takeWidgetTaps(): Promise<{ taps: { id: string; date: string }[] }>
+  /** Opens the offline reader. The first time it saves a copy from the article's site; after that it needs no internet. Missing before app version 1.4. */
+  openArticle(o: { url: string; name: string }): Promise<void>
+  /** Saves every article that is not on the phone yet, one after another, showing the progress. */
+  saveArticles(o: { urls: string[]; names: string[] }): Promise<void>
+  /** Which of these links have a checked copy on the phone. */
+  articleStatus(o: { urls: string[] }): Promise<{ saved: string[] }>
 }
 
 export const AtomicNative = registerPlugin<AtomicNativePlugin>('AtomicNative')
