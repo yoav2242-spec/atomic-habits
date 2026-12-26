@@ -65,6 +65,10 @@ export interface Habit extends Synced {
   daily?: ContentItem[]
   /** The day the daily list starts from. */
   daily_from?: string
+  /** More to read at any time, shown under "More to read". */
+  library?: ContentItem[]
+  /** Language of the labels on this habit's page (the text itself is whatever was written). */
+  lang?: 'en' | 'he'
 }
 
 /** One thing to read, think about or open: a link, a short text, or a question with a hidden answer. */

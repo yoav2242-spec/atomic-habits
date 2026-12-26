@@ -25,7 +25,7 @@ const WORDS = {
   },
 }
 
-export default function Session() {
+function SessionBody() {
   const { id } = useParams()
   const navigate = useNavigate()
   const progress = useProgress()
@@ -197,7 +197,7 @@ export default function Session() {
     <div dir={dir}>
       <div className="mb-3 flex items-center justify-between" dir="ltr">
         <BackButton onClick={() => navigate(-1)} />
-        <span className="text-[15px] font-bold tabular-nums text-muted">{i + 1} / {steps.length} · {session!.minutes} {w.minutes}</span>
+        <span className="text-[15px] font-bold tabular-nums text-muted"><bdi>{i + 1} / {steps.length}</bdi> · <bdi>{session!.minutes} {w.minutes}</bdi></span>
       </div>
 
       <div className="clay-in mb-5 h-2.5 overflow-hidden rounded-full p-[2px]" dir="ltr">
@@ -212,11 +212,11 @@ export default function Session() {
           {(ex.video || ex.still) && (
             <Card className="mb-4 overflow-hidden !p-2" style={{ background: `color-mix(in srgb, ${habit.color} 22%, var(--card))` }}>
               {hasHighlight && highlight ? (
-                <img src={ex.highlight} alt={w.demo} className="mx-auto max-h-[38dvh] w-full rounded-[18px] object-contain" />
+                <img src={ex.highlight} alt={w.demo} className="mx-auto max-h-[30dvh] w-full rounded-[18px] object-contain" />
               ) : ex.video ? (
-                <video key={step.key} src={ex.video} muted loop playsInline autoPlay aria-label={ex.name} className="mx-auto max-h-[38dvh] w-full rounded-[18px] object-contain" />
+                <video key={step.key} src={ex.video} muted loop playsInline autoPlay aria-label={ex.name} className="mx-auto max-h-[30dvh] w-full rounded-[18px] object-contain" />
               ) : (
-                <img src={ex.still} alt={ex.name} className="mx-auto max-h-[38dvh] w-full rounded-[18px] object-contain" />
+                <img src={ex.still} alt={ex.name} className="mx-auto max-h-[30dvh] w-full rounded-[18px] object-contain" />
               )}
               {hasHighlight && (
                 <button onClick={() => setHighlight((x) => !x)} className="mt-2 w-full rounded-full py-2 text-[14px] font-extrabold text-muted">
@@ -269,6 +269,17 @@ export default function Session() {
         <button onClick={() => next(1)} aria-label={w.skip} className="clay-sm bouncy flex h-14 w-14 shrink-0 items-center justify-center rounded-full">
           <ChevronRight size={24} aria-hidden />
         </button>
+      </div>
+    </div>
+  )
+}
+
+/** The session covers the whole screen, so the tab bar never sits on top of its buttons. */
+export default function Session() {
+  return (
+    <div className="fixed inset-0 z-[45] overflow-y-auto bg-bg">
+      <div className="mx-auto max-w-md px-5 pb-6 pt-[max(1rem,env(safe-area-inset-top))]">
+        <SessionBody />
       </div>
     </div>
   )

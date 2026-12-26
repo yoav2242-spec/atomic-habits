@@ -90,6 +90,8 @@ export default function HabitDetail() {
         </dl>
       </Card>
 
+      <HabitContent habit={h} today={today} />
+
       {h.type === 'build' && !isAmount(h) && <DailyReminder h={h} />}
 
       <Card className="mb-4">
@@ -142,8 +144,6 @@ export default function HabitDetail() {
           })}
         </div>
       </Card>
-
-      <HabitContent habit={h} today={today} />
 
       {plan.length > 0 && (
         <Card className="mb-4 space-y-1.5 text-[16px] font-semibold leading-snug">
