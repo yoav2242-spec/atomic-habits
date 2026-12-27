@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { buttonClass, Card } from './ui'
 import { AtomicNative, isNativeApp } from '../lib/native'
+import { formatDay } from '../lib/dates'
 import { dailyContent, resolveSession, safeUrl, weekContent } from '../lib/routine'
 import type { ContentItem, Habit } from '../lib/types'
 
@@ -10,8 +11,8 @@ import type { ContentItem, Habit } from '../lib/types'
 // repeating list, this week's things to read or think about, and a shelf of more to read.
 
 const WORDS = {
-  en: { start: 'Start the guided session', today: 'Today', week: 'This week', more: 'More to read', answer: 'Show the answer', save: 'Save articles for offline', saved: 'saved on this phone' },
-  he: { start: 'התחלת אימון', today: 'להיום', week: 'השבוע', more: 'עוד לקריאה', answer: 'הצג תשובה', save: 'שמירת כתבות לקריאה בלי אינטרנט', saved: 'שמורות בטלפון' },
+  en: { start: 'Start the guided session', today: 'Today', week: 'This week', more: 'More to read', answer: 'Show the answer', save: 'Save articles for offline', saved: 'saved on this phone', next: 'Next weeks' },
+  he: { start: 'התחלת אימון', today: 'להיום', week: 'השבוע', more: 'עוד לקריאה', answer: 'הצג תשובה', save: 'שמירת כתבות לקריאה בלי אינטרנט', saved: 'שמורות בטלפון', next: 'השבועות הבאים' },
 }
 
 function Item({ item, color, answer }: { item: ContentItem; color: string; answer: string }) {
@@ -86,7 +87,13 @@ export function HabitContent({ habit, today }: { habit: Habit; today: string }) 
   const daily = dailyContent(habit, today)
   const session = habit.routine ? resolveSession(habit.routine, undefined, today) : null
   const library = habit.library ?? []
-  if (!week && !daily && !session && library.length === 0) return null
+  // Later weeks' articles, so they can be opened and checked before travelling.
+  const later = (habit.weeks ?? [])
+    .filter((x) => x.starts > today)
+    .sort((a, b) => a.starts.localeCompare(b.starts))
+    .map((x) => ({ starts: x.starts, items: x.items.filter((it) => safeUrl(it.url)) }))
+    .filter((x) => x.items.length > 0)
+  if (!week && !daily && !session && library.length === 0 && later.length === 0) return null
   return (
     <>
       {habit.routine && session && (
@@ -104,6 +111,19 @@ export function HabitContent({ habit, today }: { habit: Habit; today: string }) 
         <Card className="mb-4 space-y-2.5">
           <h2 className="text-[18px] font-black">{w.week}</h2>
           {week.items.map((it, i) => <Item key={i} item={it} color={habit.color} answer={w.answer} />)}
+        </Card>
+      )}
+      {later.length > 0 && (
+        <Card className="mb-4">
+          <details dir="auto">
+            <summary className="flex min-h-11 cursor-pointer items-center text-[18px] font-black">{w.next}</summary>
+            {later.map((x) => (
+              <div key={x.starts} className="mt-3 space-y-2.5">
+                <h3 className="text-[15px] font-extrabold text-muted">{formatDay(x.starts, { day: 'numeric', month: 'numeric' })}</h3>
+                {x.items.map((it, i) => <Item key={i} item={it} color={habit.color} answer={w.answer} />)}
+              </div>
+            ))}
+          </details>
         </Card>
       )}
       <SaveOffline habit={habit} label={w.save} savedWord={w.saved} color={habit.color} />

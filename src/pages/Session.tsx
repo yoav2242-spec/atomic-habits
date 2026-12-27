@@ -32,7 +32,10 @@ function SessionBody() {
   const p = progress?.byId.get(id!)
   const habit = p?.habit
   const routine = habit?.routine
-  const w = WORDS[routine?.lang ?? 'en']
+  const lang = habit?.lang ?? routine?.lang ?? 'en'
+  const w = WORDS[lang]
+  const rtl = lang === 'he'
+  const back = rtl ? 'חזרה' : 'Back'
   const today = progress?.today ?? ''
 
   const [variantId, setVariantId] = useState<string | null>(null)
@@ -129,14 +132,14 @@ function SessionBody() {
   if (!progress || !p || !habit) return null
   if (!routine) return <div><BackButton /><p className="mt-6 font-bold text-muted">No guided session here yet.</p></div>
 
-  const dir = routine.lang === 'he' ? 'rtl' : 'auto'
+  const dir = rtl ? 'rtl' : 'auto'
 
   // 1. Choose a session (when there are several) and start. The tap also lets the phone play sounds.
   if (!started) {
     const chosen = routine.variants.find((v) => v.id === variantId)
     return (
-      <div>
-        <BackButton />
+      <div dir={dir}>
+        <BackButton rtl={rtl} label={back} />
         <h1 className="mb-1 mt-3 text-[26px] font-black leading-tight" dir="auto">{habit.name}</h1>
         {routine.variants.length > 1 && <p className="mb-4 text-[16px] font-bold text-muted">{w.pick}</p>}
         <div className="mb-5 space-y-2.5">
@@ -195,17 +198,17 @@ function SessionBody() {
 
   return (
     <div dir={dir}>
-      <div className="mb-3 flex items-center justify-between" dir="ltr">
-        <BackButton onClick={() => navigate(-1)} />
+      <div className="mb-3 flex items-center justify-between">
+        <BackButton rtl={rtl} label={back} onClick={() => navigate(-1)} />
         <span className="text-[15px] font-bold tabular-nums text-muted"><bdi>{i + 1} / {steps.length}</bdi> · <bdi>{session!.minutes} {w.minutes}</bdi></span>
       </div>
 
-      <div className="clay-in mb-5 h-2.5 overflow-hidden rounded-full p-[2px]" dir="ltr">
+      <div className="clay-in mb-5 h-2.5 overflow-hidden rounded-full p-[2px]" dir={rtl ? 'rtl' : 'ltr'}>
         <motion.div className="h-full rounded-full" initial={false} animate={{ width: `${((i + (timed ? 1 - pctLeft : 0)) / steps.length) * 100}%` }} transition={softSpring} style={{ background: habit.color }} />
       </div>
 
       <AnimatePresence mode="wait">
-        <motion.div key={i} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.18 }}>
+        <motion.div key={i} initial={{ opacity: 0, x: rtl ? -24 : 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: rtl ? 24 : -24 }} transition={{ duration: 0.18 }}>
           {step.tag && <p className="mb-1 text-[15px] font-extrabold text-muted">{step.tag}</p>}
           <h1 className="mb-3 text-[26px] font-black leading-tight" dir="auto">{ex.name}</h1>
 
@@ -257,17 +260,17 @@ function SessionBody() {
         </motion.div>
       </AnimatePresence>
 
-      <div className="sticky bottom-3 flex items-center gap-2" dir="ltr">
+      <div className="sticky bottom-3 flex items-center gap-2" dir={rtl ? 'rtl' : 'ltr'}>
         <button onClick={() => next(-1)} disabled={i === 0} aria-label={w.back} className="clay-sm bouncy flex h-14 w-14 shrink-0 items-center justify-center rounded-full disabled:opacity-30">
-          <ChevronLeft size={24} aria-hidden />
+          {rtl ? <ChevronRight size={24} aria-hidden /> : <ChevronLeft size={24} aria-hidden />}
         </button>
         {timed ? (
-          <Button variant="secondary" className="flex-1" onClick={() => next(1)}><SkipForward size={18} aria-hidden />{w.skip}</Button>
+          <Button variant="secondary" className="flex-1" onClick={() => next(1)}><SkipForward size={18} aria-hidden className={rtl ? '-scale-x-100' : undefined} />{w.skip}</Button>
         ) : (
           <Button className="flex-1" onClick={() => { chime(); buzz(20); next(1) }}><Check size={20} strokeWidth={2.8} aria-hidden />{i === steps.length - 1 ? w.finish : w.done}</Button>
         )}
         <button onClick={() => next(1)} aria-label={w.skip} className="clay-sm bouncy flex h-14 w-14 shrink-0 items-center justify-center rounded-full">
-          <ChevronRight size={24} aria-hidden />
+          {rtl ? <ChevronLeft size={24} aria-hidden /> : <ChevronRight size={24} aria-hidden />}
         </button>
       </div>
     </div>

@@ -17,7 +17,6 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -64,7 +63,7 @@ public class ArticleActivity extends Activity {
     private final List<String> failed = new ArrayList<>();
     private WebView web;
     private TextView title, note;
-    private Button again;
+    private TextView again;
     private String url, name;
     private boolean all, live, broke, walking;
     private int total, turn;
@@ -87,19 +86,20 @@ public class ArticleActivity extends Activity {
         note = new TextView(this);
         note.setTextSize(14);
         note.setTextColor(getColor(R.color.w_muted));
-        again = new Button(this);
-        again.setText("לשמור שוב");
-        again.setAllCaps(false);
+        again = Ui.pill(this, "לשמור שוב");
         again.setOnClickListener(v -> load());
-        Button out = new Button(this);
-        out.setText("סגירה");
-        out.setAllCaps(false);
+        TextView out = Ui.pill(this, "סגירה");
         out.setOnClickListener(v -> finish());
         words.addView(title);
         words.addView(note);
         bar.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
         bar.addView(again);
-        bar.addView(out);
+        LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(-2, -2);
+        gap.setMarginStart(p / 2);
+        bar.addView(out, gap);
+        getWindow().setStatusBarColor(getColor(R.color.w_card));
+        // Dark status-bar icons on the light theme, light icons on the dark one.
+        if (getResources().getBoolean(R.bool.bars_light)) getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setDomStorageEnabled(true);

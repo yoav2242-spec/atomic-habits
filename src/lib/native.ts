@@ -27,6 +27,8 @@ interface AtomicNativePlugin {
   takeWidgetChanges(): Promise<{ changes: WidgetChange[] }>
   /** Takes (and clears) ticks left by app version 1.2. */
   takeWidgetTaps(): Promise<{ taps: { id: string; date: string }[] }>
+  /** Writes a copy of a backup into the phone's Downloads folder. Missing before app version 1.5. */
+  saveToDownloads(o: { name: string; text: string }): Promise<{ name: string }>
   /** Opens the offline reader. The first time it saves a copy from the article's site; after that it needs no internet. Missing before app version 1.4. */
   openArticle(o: { url: string; name: string }): Promise<void>
   /** Saves every article that is not on the phone yet, one after another, showing the progress. */

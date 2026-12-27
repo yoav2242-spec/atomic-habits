@@ -19,4 +19,9 @@
         <item name="android:background">@color/splash_bg</item>
         <item name="windowSplashScreenBackground">@color/splash_bg</item>
     </style>
+    <!-- The widget's article list: a floating card drawn by the activity itself. -->
+    <style name="AtomicDialog" parent="@android:style/Theme.DeviceDefault.Dialog">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
 </resources>

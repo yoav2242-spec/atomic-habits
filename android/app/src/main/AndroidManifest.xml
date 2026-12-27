@@ -50,7 +50,7 @@
         <activity
             android:name=".ArticleListActivity"
             android:exported="false"
-            android:theme="@android:style/Theme.DeviceDefault.Light.Dialog" />
+            android:theme="@style/AtomicDialog" />
         <service
             android:name=".AtomicWidgetService"
             android:exported="false"

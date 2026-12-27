@@ -38,12 +38,13 @@ export function Button({ variant = 'primary', className = '', ...props }: Button
 }
 
 /** The "Back" link at the top of an inner screen. Goes back in history unless told otherwise. */
-export function BackButton({ label = 'Back', onClick, className = '' }: { label?: string; onClick?: () => void; className?: string }) {
+export function BackButton({ label = 'Back', onClick, className = '', rtl = false }: { label?: string; onClick?: () => void; className?: string; rtl?: boolean }) {
   const navigate = useNavigate()
   return (
     <button type="button" onClick={onClick ?? (() => navigate(-1))}
-      className={`-ml-2 flex min-h-11 items-center gap-0.5 pr-3 text-[16px] font-bold text-muted ${className}`}>
-      <ChevronLeft size={22} strokeWidth={2.4} aria-hidden />
+      dir={rtl ? 'rtl' : undefined}
+      className={`${rtl ? '-mr-2 pl-3' : '-ml-2 pr-3'} flex min-h-11 items-center gap-0.5 text-[16px] font-bold text-muted ${className}`}>
+      {rtl ? <ChevronRight size={22} strokeWidth={2.4} aria-hidden /> : <ChevronLeft size={22} strokeWidth={2.4} aria-hidden />}
       {label}
     </button>
   )

@@ -1,6 +1,12 @@
 package com.yoav.atomic;
 
 import android.content.ActivityNotFoundException;
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.content.Intent;
 import android.provider.AlarmClock;
 import android.provider.CalendarContract;
@@ -14,6 +20,9 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 import org.json.JSONException;
 
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 
 /**
@@ -188,5 +197,43 @@ public class AtomicNativePlugin extends Plugin {
         JSObject out = new JSObject();
         out.put("saved", saved);
         call.resolve(out);
+    }
+
+    /** saveToDownloads({ name, text }): a copy of a backup in the phone's Downloads folder. Android 10 and newer. */
+    @PluginMethod
+    public void saveToDownloads(PluginCall call) {
+        String name = call.getString("name"), text = call.getString("text");
+        if (name == null || text == null || Build.VERSION.SDK_INT < 29) {
+            call.reject("Cannot save to Downloads on this phone");
+            return;
+        }
+        ContentResolver r = getContext().getContentResolver();
+        ContentValues v = new ContentValues();
+        v.put(MediaStore.Downloads.DISPLAY_NAME, name);
+        v.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+        v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+        v.put(MediaStore.Downloads.IS_PENDING, 1);
+        Uri uri = null;
+        try {
+            uri = r.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+            if (uri == null) throw new IOException("No file");
+            try (OutputStream o = r.openOutputStream(uri)) {
+                if (o == null) throw new IOException("No stream");
+                o.write(text.getBytes(StandardCharsets.UTF_8));
+            }
+            ContentValues done = new ContentValues();
+            done.put(MediaStore.Downloads.IS_PENDING, 0);
+            r.update(uri, done, null, null);
+            // Android adds "(1)" when the name is taken: report the name it really got.
+            try (android.database.Cursor c = r.query(uri, new String[] {MediaStore.Downloads.DISPLAY_NAME}, null, null, null)) {
+                if (c != null && c.moveToFirst()) name = c.getString(0);
+            }
+            JSObject out = new JSObject();
+            out.put("name", name);
+            call.resolve(out);
+        } catch (IOException | RuntimeException e) {
+            if (uri != null) try { r.delete(uri, null, null); } catch (RuntimeException ignored) { }
+            call.reject("Could not save to Downloads");
+        }
     }
 }

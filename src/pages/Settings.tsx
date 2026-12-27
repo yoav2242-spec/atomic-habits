@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button, buttonClass, Card, Chevron, PageHeader, Segmented, Toggle, useConfirm, useToast } from '../components/ui'
 import { addDailyReminder } from '../lib/alarm'
-import { isNativeApp, shareFileNative } from '../lib/native'
+import { AtomicNative, isNativeApp, shareFileNative } from '../lib/native'
 import { db, getMeta } from '../lib/db'
 import { formatDay, todayKey } from '../lib/dates'
 import { useHabits } from '../lib/hooks'
@@ -68,12 +68,20 @@ export default function Settings() {
     return () => clearTimeout(t)
   }, [name]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const [savedAs, setSavedAs] = useState('')
   const backup = async () => {
     const json = await exportBackup()
     const fileName = `atomic-backup-${todayKey()}.json`
     const file = new File([json], fileName, { type: 'application/json' })
     // In the Android app, the phone's share sheet (Drive, Files, Gmail…).
     if (isNativeApp()) {
+      // First a copy in Downloads, so there is one even if the share sheet is closed.
+      try {
+        const { name } = await AtomicNative.saveToDownloads({ name: fileName, text: json })
+        setSavedAs(`Saved to Downloads/${name}`)
+      } catch {
+        setSavedAs('Could not save a copy to Downloads. Use the share sheet to keep the backup.')
+      }
       try {
         if ((await shareFileNative(file, { title: 'Atomic backup' })) === 'shared') toast('Backup ready')
       } catch {
@@ -208,6 +216,7 @@ export default function Settings() {
             <Button onClick={backup} className="flex-1 gap-2">Back up</Button>
             <Button variant="secondary" onClick={() => fileInput.current?.click()} className="flex-1 gap-2">Restore</Button>
           </div>
+          {savedAs && <p role="status" className="mt-2 text-[15px] font-bold text-muted">{savedAs}</p>}
           <input ref={fileInput} type="file" accept="application/json,.json" className="hidden" onChange={(e) => restore(e.target.files?.[0])} />
         </Row>
         <Row title="Start over" hint="Deletes all habits, points and levels">
