@@ -1,4 +1,4 @@
-import { Flame, Minus, MoreHorizontal, NotebookPen, Pencil, Plus, Timer, TrendingUp, Undo2 } from 'lucide-react'
+import { Flame, Minus, MoreHorizontal, NotebookPen, Pencil, Plus, Timer, Trash2, TrendingUp, Undo2 } from 'lucide-react'
 import { buzz } from '../lib/prefs'
 import { AnimatePresence, motion } from 'motion/react'
 import { useRef, useState, type ReactNode } from 'react'
@@ -8,6 +8,7 @@ import { burst } from '../lib/celebrate'
 import { getCheckin, increment, restoreCheckin, toggleDone } from '../lib/repo'
 import { isDone, POINTS, type HabitStats } from '../lib/streaks'
 import type { Checkin, Habit } from '../lib/types'
+import { useDeleteHabit } from '../lib/useDeleteHabit'
 import { Button, InfoTip, Modal, softSpring, spring } from './ui'
 
 interface Props {
@@ -77,6 +78,7 @@ export function HabitCard(p: Props) {
   const [amountOpen, setAmountOpen] = useState(false)
   const [amountText, setAmountText] = useState('')
   const navigate = useNavigate()
+  const remove = useDeleteHabit()
 
   const reward = (pts: number, undo: () => void) => {
     setFloatPts({ key: Date.now(), pts })
@@ -160,6 +162,10 @@ export function HabitCard(p: Props) {
         {h.type === 'break' && c?.kind === 'slip' && row('Undo the slip', close(p.onUndoSlip), Undo2)}
         {h.type === 'build' && row(c?.note ? 'Edit note' : 'Add a note', close(p.onNote), NotebookPen)}
         {row('Edit habit', close(() => navigate(`/habits/${h.id}/edit`)), Pencil)}
+        <button onClick={close(() => remove(h))} className="flex min-h-14 w-full items-center gap-3.5 rounded-2xl px-2 text-left text-[17px] font-bold text-[var(--flame)] active:bg-[var(--line)]">
+          <Trash2 size={20} strokeWidth={2.2} aria-hidden className="shrink-0" />
+          Delete habit
+        </button>
       </div>
     </Modal>
   )

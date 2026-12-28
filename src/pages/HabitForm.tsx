@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { motion } from 'motion/react'
 import { useEffect, useState, type ReactNode } from 'react'
+import { Trash2 } from 'lucide-react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { TimePicker } from '../components/TimePicker'
 import { BackButton, Button, Field, Segmented, spring, Stepper, Toggle, useToast } from '../components/ui'
@@ -15,6 +16,7 @@ import { ReminderButtons } from '../components/ReminderButtons'
 import { connectGoogle, googleReady, syncGoogle, useGoogleStatus } from '../lib/gcal'
 import { remindersReady, VIBRATIONS } from '../lib/reminders'
 import type { Habit, Schedule } from '../lib/types'
+import { useDeleteHabit } from '../lib/useDeleteHabit'
 
 const EMOJIS = ['✨', '📖', '🏃', '💪', '🧘', '💧', '🥗', '😴', '✍️', '🎸', '🧠', '🌱', '🦷', '🚶', '🧹', '💊', '☀️', '🙏', '🤸', '🗣️', '📵', '🍪', '📺', '💸']
 const MON_FIRST = [1, 2, 3, 4, 5, 6, 0]
@@ -66,6 +68,7 @@ export default function HabitForm() {
   // "Also add to" on the last step: put the habit in Google Calendar and/or the phone's Calendar as a daily reminder.
   const toast = useToast()
   const google = useGoogleStatus()
+  const remove = useDeleteHabit()
 
   useEffect(() => {
     if (id && existing && !draft) setDraft(existing)
@@ -322,6 +325,12 @@ export default function HabitForm() {
               <motion.span layout transition={spring} className={`block h-3 rounded-full ${i === step ? 'puffy w-7 bg-sage' : i < step ? 'w-3 bg-sage/55' : 'clay-in w-3'}`} />
             </button>
           ))}
+          {id && existing && (
+            <button type="button" aria-label={`Delete ${existing.name}`} onClick={async () => { await remove(existing); navigate('/habits', { replace: true }) }}
+              className="tray bouncy ml-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--flame)]">
+              <Trash2 size={20} strokeWidth={2.3} aria-hidden />
+            </button>
+          )}
         </div>
       </div>
       {queueTotal > 1 && <p className="mb-1 text-[14px] font-bold text-muted">Habit {queueTotal - queue.length + 1} of {queueTotal}</p>}

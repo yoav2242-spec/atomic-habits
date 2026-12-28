@@ -225,7 +225,8 @@ export function useConfirm() {
 
 // --- Toast: a short message that slides up from the bottom, optionally with an Undo ---
 
-type ToastAction = { label: string; onClick: () => void }
+/** `ms`: how long the message stays, when the usual few seconds are too short to change your mind. */
+type ToastAction = { label: string; onClick: () => void; ms?: number }
 const ToastCtx = createContext<(msg: string, action?: ToastAction) => void>(() => {})
 const DismissCtx = createContext<(holdUntilReleased?: boolean) => void>(() => {})
 export const useToast = () => useContext(ToastCtx)
@@ -244,7 +245,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     }
     setMsg({ text, key: Date.now(), action })
     clearTimeout(timer.current)
-    timer.current = setTimeout(() => setMsg(null), action ? 4500 : 2600)
+    timer.current = setTimeout(() => setMsg(null), action ? action.ms ?? 4500 : 2600)
   }, [])
   const dismiss = useCallback((hold?: boolean) => {
     if (hold === false) {

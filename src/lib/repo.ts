@@ -84,6 +84,8 @@ export async function saveHabit(h: Habit) {
   await save('habits', h)
 }
 export const deleteHabit = (h: Habit) => save('habits', { ...h, deleted: true })
+/** Undo a delete: the habit comes back with its whole history (check-ins are never touched by a delete). */
+export const restoreHabit = (h: Habit) => save('habits', { ...h, deleted: false })
 /**
  * Start over: every habit, its history, points, levels, rewards and identities go, back to level 1.
  * Settings (name, light or dark, Google connection) stay. Habits are marked deleted rather than erased,
